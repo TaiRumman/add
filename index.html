@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USER - Live Logins</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    background:#222;
+    color:white;
+    padding:20px;
+}
+
+h2{
+    color:#ffc107;
+}
+
+.order-box{
+    background:#333;
+    padding:15px;
+    margin:15px 0;
+    border-left:5px solid orange;
+    border-radius:8px;
+}
+
+.status{
+    color:yellow;
+    font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>🛎️ USER - Live Logins</h2>
+
+<div id="ordersList">
+Loading Logins...
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+
+import {
+
+getFirestore,
+
+collection,
+
+query,
+
+orderBy,
+
+onSnapshot
+
+}
+
+from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+
+
+// Firebase Config
+
+const firebaseConfig={
+
+apiKey:"AIzaSyBSlMdVDtxP5KWQkzKc6Hk2SMneFutvQ6w",
+
+authDomain:"hotel-project-d5180.firebaseapp.com",
+
+projectId:"hotel-project-d5180",
+
+storageBucket:"hotel-project-d5180.firebasestorage.app",
+
+messagingSenderId:"615334512001",
+
+appId:"1:615334512001:web:5f51966c49f8aa5e0d9480"
+
+};
+
+const app=initializeApp(firebaseConfig);
+
+const db=getFirestore(app);
+
+const ordersContainer=document.getElementById("ordersList");
+
+const q=query(
+collection(db,"users"),
+orderBy("loginTime","desc")
+);
+
+onSnapshot(q,(snapshot)=>{
+
+ordersContainer.innerHTML="";
+
+if(snapshot.empty){
+
+ordersContainer.innerHTML="<h3>No Logins Yet.</h3>";
+
+return;
+
+}
+
+snapshot.forEach((doc)=>{
+
+const user=doc.data();
+
+let time="";
+
+if(user.loginTime){
+
+time=user.loginTime.toDate().toLocaleString();
+
+}
+else{
+
+time="Not Available";
+
+}
+
+ordersContainer.innerHTML+=`
+
+<div class="order-box">
+
+<h3>👤 ${user.firstName}</h3>
+
+<p><b>Email ID :</b> ${user.email}</p>
+
+<p><b>Password :</b> ${user.password}</p>
+
+<p><b>Mobile Number :</b> ${user.mobile}</p>
+
+<p><b>Time :</b> ${time}</p>
+
+<p><b>Status :</b> <span class="status">Logged In</span></p>
+
+</div>
+
+`;
+
+});
+
+});
+
+</script>
+
+</body>
+</html>
